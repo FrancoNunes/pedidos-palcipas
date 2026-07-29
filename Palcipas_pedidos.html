@@ -1,0 +1,410 @@
+n><!DOCTYPE html>
+<html>
+
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Pedidos Palcipas</title>
+
+<style>
+
+body{
+font-family:Arial;
+padding:15px;
+}
+
+input, button{
+width:100%;
+padding:10px;
+margin:5px 0;
+font-size:16px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:15px;
+}
+
+th,td{
+border:1px solid #000;
+padding:6px;
+text-align:center;
+}
+
+.ticket{
+border:2px solid #000;
+padding:10px;
+margin-top:20px;
+}
+
+.total{
+font-size:20px;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<h2>PALCIPAS</h2>
+
+
+Cliente:
+
+<input id="cliente">
+
+
+Dirección:
+
+<input id="direccion">
+
+
+<hr>
+
+
+Producto:
+
+<input id="producto">
+
+
+Cantidad:
+
+<input id="cantidad" type="number">
+
+
+Precio:
+
+<input id="precio" type="number">
+
+
+<button onclick="agregarProducto()">
+AGREGAR PRODUCTO
+</button>
+
+
+
+<table id="tabla">
+
+<tr>
+<th>Producto</th>
+<th>Cant.</th>
+<th>Precio</th>
+<th>Total</th>
+<th></th>
+</tr>
+
+</table>
+
+
+Envío:
+
+<input id="envio" type="number" value="0">
+
+
+<button onclick="generarTicket()">
+GENERAR TICKET
+</button>
+
+
+<button onclick="nuevoPedido()">
+NUEVO PEDIDO
+</button>
+
+
+
+<div class="ticket">
+
+<div id="ticket"></div>
+
+</div>
+
+
+
+<script>
+
+
+let productos=[];
+let editando=-1;
+
+
+
+function agregarProducto(){
+
+
+let producto=document.getElementById("producto").value;
+let cantidad=Number(document.getElementById("cantidad").value);
+let precio=Number(document.getElementById("precio").value);
+
+
+
+if(producto==""){
+alert("Ingrese producto");
+return;
+}
+
+
+if(cantidad<=0){
+alert("Ingrese cantidad");
+return;
+}
+
+
+if(precio<=0){
+alert("Ingrese precio");
+return;
+}
+
+
+
+if(editando==-1){
+
+
+productos.push({
+
+producto:producto,
+cantidad:cantidad,
+precio:precio
+
+});
+
+
+}else{
+
+
+productos[editando]={
+
+producto:producto,
+cantidad:cantidad,
+precio:precio
+
+};
+
+
+editando=-1;
+
+}
+
+
+
+limpiarCampos();
+
+mostrarTabla();
+
+
+}
+
+
+
+
+function mostrarTabla(){
+
+
+let tabla=document.getElementById("tabla");
+
+
+tabla.innerHTML=
+`
+<tr>
+<th>Producto</th>
+<th>Cant.</th>
+<th>Precio</th>
+<th>Total</th>
+<th></th>
+</tr>
+`;
+
+
+
+productos.forEach(function(p,index){
+
+
+let subtotal=p.cantidad*p.precio;
+
+
+tabla.innerHTML+=
+`
+<tr>
+
+<td>${p.producto}</td>
+
+<td>${p.cantidad}</td>
+
+<td>$ ${p.precio.toLocaleString()}</td>
+
+<td>$ ${subtotal.toLocaleString()}</td>
+
+<td>
+
+<button onclick="editarProducto(${index})">
+✏️
+</button>
+
+<button onclick="eliminarProducto(${index})">
+❌
+</button>
+
+</td>
+
+</tr>
+`;
+
+
+});
+
+
+}
+
+
+
+
+function editarProducto(index){
+
+
+let p=productos[index];
+
+
+document.getElementById("producto").value=p.producto;
+document.getElementById("cantidad").value=p.cantidad;
+document.getElementById("precio").value=p.precio;
+
+
+editando=index;
+
+
+}
+
+
+
+
+function eliminarProducto(index){
+
+
+productos.splice(index,1);
+
+mostrarTabla();
+
+
+}
+
+
+
+
+function limpiarCampos(){
+
+
+document.getElementById("producto").value="";
+document.getElementById("cantidad").value="";
+document.getElementById("precio").value="";
+
+
+}
+
+
+
+
+function generarTicket(){
+
+
+let cliente=document.getElementById("cliente").value;
+let direccion=document.getElementById("direccion").value;
+let envio=Number(document.getElementById("envio").value);
+
+
+let total=0;
+
+let texto="";
+
+
+texto+="<b>CLIENTE:</b> "+cliente+"<br>";
+
+texto+="<b>DIRECCIÓN:</b> "+direccion+"<br><br>";
+
+
+
+texto+="<table>";
+
+texto+="<tr><th>Producto</th><th>Cant.</th><th>Total</th></tr>";
+
+
+
+productos.forEach(function(p){
+
+
+let subtotal=p.cantidad*p.precio;
+
+total+=subtotal;
+
+
+texto+=
+"<tr>"+
+"<td>"+p.producto+"</td>"+
+"<td>"+p.cantidad+"</td>"+
+"<td>$ "+subtotal.toLocaleString()+"</td>"+
+"</tr>";
+
+
+});
+
+
+
+texto+="</table>";
+
+
+texto+="<br>Envío: $ "+envio.toLocaleString();
+
+
+
+texto+="<br><br><span class='total'>TOTAL: $ "+
+(total+envio).toLocaleString()+
+"</span>";
+
+
+
+texto+="<br><br><b>ALIAS: palcipas.poman</b>";
+
+
+
+document.getElementById("ticket").innerHTML=texto;
+
+
+
+}
+
+
+
+
+function nuevoPedido(){
+
+
+productos=[];
+editando=-1;
+
+
+document.getElementById("cliente").value="";
+document.getElementById("direccion").value="";
+document.getElementById("producto").value="";
+document.getElementById("cantidad").value="";
+document.getElementById("precio").value="";
+document.getElementById("envio").value="0";
+
+document.getElementById("ticket").innerHTML="";
+
+
+mostrarTabla();
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
